@@ -158,17 +158,27 @@ function renderPantry() {
 let prioritizeFavorites = false;
 
 
+
 // Generate and display the sorted recipe list
 function renderRecipeList() {
 
     const recipeList = document.getElementById("recipe-list");
     const recipeCount = document.getElementById("recipe-count");
 
+    const searchInput = document.getElementById("recipe-search-input");
+    const searchTerm = searchInput.value.trim().toLowerCase();
+
     recipeList.innerHTML = "";
 
+    // Sort recipes according to the current favorites setting
     const sortedRecipes = sortRecipes(prioritizeFavorites);
 
-    sortedRecipes.forEach(recipe => {
+    // Filter recipes by name
+    const filteredRecipes = sortedRecipes.filter(recipe =>
+        recipe.name.toLowerCase().includes(searchTerm)
+    );
+
+    filteredRecipes.forEach(recipe => {
 
         const missingCount = getMissingCount(recipe);
 
@@ -179,7 +189,6 @@ function renderRecipeList() {
         recipeCard.type = "button";
         recipeCard.classList.add("recipe-card");
 
-        
         recipeName.textContent = recipe.name;
 
         // Add a star symbol to favorited recipes
@@ -193,9 +202,7 @@ function renderRecipeList() {
             favoriteStar.setAttribute("aria-label", "Favorited");
 
             recipeName.appendChild(favoriteStar);
-
         }
-
 
         if (missingCount === 0) {
             missingInfo.textContent = "Ready to cook!";
@@ -223,12 +230,32 @@ function renderRecipeList() {
 
     });
 
-    const readyCount = sortedRecipes.filter(canMakeRecipe).length;
+    // Update counts based on the filtered results
+    const readyCount = filteredRecipes.filter(canMakeRecipe).length;
 
     recipeCount.textContent =
-        `Recipes: ${sortedRecipes.length} | Ready to cook: ${readyCount}`;
+        `Recipes: ${filteredRecipes.length} | Ready to cook: ${readyCount}`;
 
 }
+
+
+
+// Search recipes and automatically disable favorites mode
+document.getElementById("recipe-search-input")
+    .addEventListener("input", () => {
+
+        prioritizeFavorites = false;
+
+        document.getElementById("all-recipes-button")
+            .classList.add("active");
+
+        document.getElementById("favorites-button")
+            .classList.remove("active");
+
+        renderRecipeList();
+
+    });
+
 
 let selectedRecipeId = null;
 
