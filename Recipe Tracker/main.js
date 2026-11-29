@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderIngredientSuggestions();
     renderRecipeList();
     renderRecentRecipes();
+    updateFavoriteButton();
 
 });
 
@@ -51,8 +52,15 @@ function renderIngredientSuggestions() {
 
     });
 
+    // Enable Add button automatically if user typed an exact valid ingredient
+    const exactMatch = matchingIngredients.includes(searchTerm);
+    if (exactMatch) {
+        searchInput.dataset.selectedIngredient = searchTerm;
+        addButton.disabled = false;
+    }
+
     // Show dropdown when the search field is focused
-    suggestionList.hidden = matchingIngredients.length === 0;
+    suggestionList.hidden = matchingIngredients.length === 0 || exactMatch;
 }
 
 
