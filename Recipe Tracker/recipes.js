@@ -146,7 +146,7 @@ const recipes = {
             "buns",
             "cheese slices",
             "ground beef",
-            "rommaine lettuce",
+            "romaine lettuce",
             "tomato",
             "onion"
         ],
