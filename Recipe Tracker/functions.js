@@ -1,8 +1,12 @@
-
-let pantry = new Set();
-let favorites = new Set();
-let recentlyViewed = [];
-
+let pantry = new Set(JSON.parse(localStorage.getItem("pantryPlanner_pantry") || "[]"));
+let favorites = new Set(JSON.parse(localStorage.getItem("pantryPlanner_favorites") || "[]"));
+let recentlyViewed = JSON.parse(localStorage.getItem("pantryPlanner_recents") || "[]");
+// Saves current pantry, favorites, and recent recipes to browser localStorage
+function saveState() {
+    localStorage.setItem("pantryPlanner_pantry", JSON.stringify([...pantry]));
+    localStorage.setItem("pantryPlanner_favorites", JSON.stringify([...favorites]));
+    localStorage.setItem("pantryPlanner_recents", JSON.stringify(recentlyViewed));
+}
 
 /* ==============================
    ingredient extraction
@@ -38,9 +42,10 @@ function addIngredient(ingredient) {
 
     if (pantry.has(normalizedIngredient)) {
         return false;
-    }
+  }
 
     pantry.add(normalizedIngredient);
+    saveState();
 
     return true;
 }
@@ -49,7 +54,9 @@ function addIngredient(ingredient) {
 // Removes an ingredient from the pantry
 function removeIngredient(ingredient) {
 
-    return pantry.delete(ingredient.trim().toLowerCase());
+    const removed = pantry.delete(ingredient.trim().toLowerCase());
+    if (removed) saveState();
+    return removed;
 }
 
 
@@ -120,15 +127,16 @@ function sortRecipes(favoritesFirst = false) {
    favorite recipes management
 ============================== */
 
-// Adds or removes a recipe from favorites
 function toggleFavorite(recipeId) {
 
     if (favorites.has(recipeId)) {
         favorites.delete(recipeId);
+        saveState();
         return false;
     }
 
     favorites.add(recipeId);
+    saveState();
     return true;
 }
 
@@ -155,10 +163,10 @@ function addToRecents(recipeId) {
 
     // Limit the list to three recipes
     recentlyViewed = recentlyViewed.slice(0, 3);
+    saveState();
 
     return recentlyViewed;
 }
-
 
 // Returns the recipe objects corresponding to recently viewed IDs
 function getRecentRecipes() {
